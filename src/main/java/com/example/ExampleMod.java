@@ -11,7 +11,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 public class ExampleMod implements ModInitializer {
-    private static final String API_KEY = "AQ.Ab8RN6I9kOhB2j9Olzh6Ctet1Ce9794c5yU2sCvL1UPtAV_hyg";
+    private static final String API_KEY = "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";
     private static final String TEN_MEO = "Mimi";
 
     @Override
@@ -20,27 +20,29 @@ public class ExampleMod implements ModInitializer {
             String msg = message.signedContent().trim();
             if (msg.toLowerCase().startsWith(TEN_MEO.toLowerCase())) {
                 sender.sendSystemMessage(Component.literal("§7[Mimi đang suy nghĩ...]"));
-                new Thread(() -> askGemini(sender, msg)).start();
+                new Thread(() -> askAI(sender, msg)).start();
             }
             return true;
         });
     }
 
-    private void askGemini(net.minecraft.server.level.ServerPlayer sender, String msg) {
+    private void askAI(net.minecraft.server.level.ServerPlayer sender, String msg) {
         try {
             String prompt = "Bạn là " + TEN_MEO + ", cô mèo đồng hành dễ thương trong Minecraft. Hãy trả lời người chơi '"
                     + sender.getName().getString() + "' bằng tiếng Việt tự nhiên, ngắn gọn dưới 2 câu: " + msg;
-            String json = "{\"contents\":[{\"parts\":[{\"text\":\"" + prompt.replace("\"", "\\\"") + "\"}]}]}";
+            String json = "{\"model\":\"google/gemini-2.0-flash-exp:free\",\"messages\":[{\"role\":\"user\",\"content\":\""
+                    + prompt.replace("\"", "\\\"") + "\"}]}";
 
             HttpClient client = HttpClient.newHttpClient();
             HttpRequest request = HttpRequest.newBuilder()
-                    .uri(URI.create("https://generativelanguage.googleapis.com" + "/v1beta/models/gemini-2.5-flash" + ":generateContent?key=" + API_KEY))
+                    .uri(URI.create("https://openrouter.ai" + "/api/v1/chat/completions"))
                     .header("Content-Type", "application/json")
+                    .header("Authorization", "Bearer " + API_KEY)
                     .POST(HttpRequest.BodyPublishers.ofString(json))
                     .build();
 
             String res = client.send(request, HttpResponse.BodyHandlers.ofString()).body();
-            Matcher m = Pattern.compile("\"text\"\\s*:\\s*\"((?:[^\"\\\\]|\\\\.)*)\"").matcher(res);
+            Matcher m = Pattern.compile("\"content\"\\s*:\\s*\"((?:[^\"\\\\]|\\\\.)*)\"").matcher(res);
             if (m.find()) {
                 String reply = m.group(1).replace("\\n", " ").replace("\\\"", "\"");
                 sender.getServer().execute(() ->

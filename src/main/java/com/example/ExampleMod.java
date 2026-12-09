@@ -39,7 +39,7 @@ public class ExampleMod implements ModInitializer {
                         int end = res.indexOf("\"", idx + 9);
                         String reply = res.substring(idx + 9, end).replace("\\n", " ");
                         sender.getServer().execute(() ->
-                            sender.getServer().getPlayerManager().broadcastSystemMessage(
+                            sender.getServer().getPlayerList().broadcastSystemMessage(
                                 Component.literal("§d[" + TEN_MEO + "] §f" + reply), false)
                         );
                     }

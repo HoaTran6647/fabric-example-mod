@@ -34,7 +34,7 @@ public class ExampleMod implements ModInitializer {
 
             HttpClient client = HttpClient.newHttpClient();
             HttpRequest request = HttpRequest.newBuilder()
-                    .uri(URI.create("https://googleapis.com" + "/v1beta/models/gemini-2.5-flash" + ":generateContent?key=" + API_KEY))
+                    .uri(URI.create("https://generativelanguage.googleapis.com" + "/v1beta/models/gemini-2.5-flash" + ":generateContent?key=" + API_KEY))
                     .header("Content-Type", "application/json")
                     .POST(HttpRequest.BodyPublishers.ofString(json))
                     .build();

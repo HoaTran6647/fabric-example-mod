@@ -30,9 +30,10 @@ public class ExampleMod implements ModInitializer {
         try {
             String prompt = "Bạn là " + TEN_MEO + ", cô mèo đồng hành dễ thương trong Minecraft. Hãy trả lời người chơi '"
                     + sender.getName().getString() + "' bằng tiếng Việt tự nhiên, ngắn gọn dưới 2 câu: " + msg;
-            String json = "{\"model\":\"google/gemini-2.0-flash-exp:free\",\"messages\":[{\"role\":\"user\",\"content\":\""
-                    + prompt.replace("\"", "\\\"") + "\"}]}";
-
+            String json = "{\"model\":\"openrouter/free\",\"messages\":[{\"role\":\"user\",\"content\":\""
+        + prompt.replace("\"", "\\\"") + "\"}]}";
+            
+                    
             HttpClient client = HttpClient.newHttpClient();
             HttpRequest request = HttpRequest.newBuilder()
                     .uri(URI.create("https://openrouter.ai" + "/api/v1/chat/completions"))

@@ -12,6 +12,7 @@ public class ExampleMod implements ModInitializer {
     private static final String API_KEY = "AQ.Ab8RN6LzPWddJtP7BLAwANGGEI5NpcPshjWPW5BEALFQvVhjSA";
     private static final String TEN_MEO = "Mimi"; // Đổi đúng tên bé mèo trong map của bạn
 
+	
     @Override
     public void onInitialize() {
         ServerMessageEvents.CHAT_MESSAGE.register((message, sender, params) -> {

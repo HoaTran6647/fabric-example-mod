@@ -11,7 +11,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 public class ExampleMod implements ModInitializer {
-    private static final String API_KEY = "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";
+    private static final String API_KEY = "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";
     private static final String TEN_MEO = "Mimi";
 
     @Override

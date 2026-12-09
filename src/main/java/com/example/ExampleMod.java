@@ -33,7 +33,7 @@ public class ExampleMod implements ModInitializer {
         try {
             Path keyFile = FabricLoader.getInstance().getConfigDir().resolve("mimi_ai.txt");
             if (!Files.exists(keyFile)) {
-                Files.writeString(keyFile, "DAN_KHOA_API_VAO_DAY");
+                Files.writeString(keyFile, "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");
                 sender.getServer().execute(() ->
                     sender.sendSystemMessage(Component.literal("§e[Mimi] Hãy dán khóa API vào file config/mimi_ai.txt"))
                 );

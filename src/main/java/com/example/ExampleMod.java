@@ -7,44 +7,55 @@ import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 public class ExampleMod implements ModInitializer {
-    private static final String API_KEY = "AQ.Ab8RN6LzPWddJtP7BLAwANGGEI5NpcPshjWPW5BEALFQvVhjSA";
-    private static final String TEN_MEO = "Mimi"; // Đổi đúng tên bé mèo trong map của bạn
+    private static final String API_KEY = "AQ.Ab8RN6I9kOhB2j9Olzh6Ctet1Ce9794c5yU2sCvL1UPtAV_hyg";
+    private static final String TEN_MEO = "Mimi";
 
-	
     @Override
     public void onInitialize() {
-        ServerMessageEvents.CHAT_MESSAGE.register((message, sender, params) -> {
+        ServerMessageEvents.ALLOW_CHAT_MESSAGE.register((message, sender, params) -> {
             String msg = message.signedContent().trim();
-            if (!msg.toLowerCase().startsWith(TEN_MEO.toLowerCase())) return;
-
-            new Thread(() -> {
-                try {
-                    String prompt = "Bạn là " + TEN_MEO + ", cô mèo đồng hành dễ thương, lém lỉnh trong Minecraft. Hãy trả lời người chơi '"
-                            + sender.getName().getString() + "' bằng tiếng Việt tự nhiên, ngắn gọn dưới 2 câu: " + msg;
-                    String json = "{\"contents\":[{\"parts\":[{\"text\":\"" + prompt.replace("\"", "\\\"") + "\"}]}]}";
-
-                    HttpClient client = HttpClient.newHttpClient();
-                    HttpRequest request = HttpRequest.newBuilder()
-                            .uri(URI.create("https:/generativelanguage.googleapis.com" + "/v1beta/models/gemini-2.5-flash" + ":generateContent?key=" + API_KEY))
-						
-                            .header("Content-Type", "application/json")
-                            .POST(HttpRequest.BodyPublishers.ofString(json))
-                            .build();
-
-                    String res = client.send(request, HttpResponse.BodyHandlers.ofString()).body();
-                    int idx = res.indexOf("\"text\": \"");
-                    if (idx != -1) {
-                        int end = res.indexOf("\"", idx + 9);
-                        String reply = res.substring(idx + 9, end).replace("\\n", " ");
-                        sender.getServer().execute(() ->
-                            sender.getServer().getPlayerList().broadcastSystemMessage(
-                                Component.literal("§d[" + TEN_MEO + "] §f" + reply), false)
-                        );
-                    }
-                } catch (Exception ignored) {}
-            }).start();
+            if (msg.toLowerCase().startsWith(TEN_MEO.toLowerCase())) {
+                sender.sendSystemMessage(Component.literal("§7[Mimi đang suy nghĩ...]"));
+                new Thread(() -> askGemini(sender, msg)).start();
+            }
+            return true;
         });
+    }
+
+    private void askGemini(net.minecraft.server.level.ServerPlayer sender, String msg) {
+        try {
+            String prompt = "Bạn là " + TEN_MEO + ", cô mèo đồng hành dễ thương trong Minecraft. Hãy trả lời người chơi '"
+                    + sender.getName().getString() + "' bằng tiếng Việt tự nhiên, ngắn gọn dưới 2 câu: " + msg;
+            String json = "{\"contents\":[{\"parts\":[{\"text\":\"" + prompt.replace("\"", "\\\"") + "\"}]}]}";
+
+            HttpClient client = HttpClient.newHttpClient();
+            HttpRequest request = HttpRequest.newBuilder()
+                    .uri(URI.create("https://googleapis.com" + "/v1beta/models/gemini-2.5-flash" + ":generateContent?key=" + API_KEY))
+                    .header("Content-Type", "application/json")
+                    .POST(HttpRequest.BodyPublishers.ofString(json))
+                    .build();
+
+            String res = client.send(request, HttpResponse.BodyHandlers.ofString()).body();
+            Matcher m = Pattern.compile("\"text\"\\s*:\\s*\"((?:[^\"\\\\]|\\\\.)*)\"").matcher(res);
+            if (m.find()) {
+                String reply = m.group(1).replace("\\n", " ").replace("\\\"", "\"");
+                sender.getServer().execute(() ->
+                    sender.getServer().getPlayerList().broadcastSystemMessage(
+                        Component.literal("§d[" + TEN_MEO + "] §f" + reply), false)
+                );
+            } else {
+                sender.getServer().execute(() ->
+                    sender.sendSystemMessage(Component.literal("§c[Lỗi API] " + res.substring(0, Math.min(120, res.length()))))
+                );
+            }
+        } catch (Exception e) {
+            sender.getServer().execute(() ->
+                sender.sendSystemMessage(Component.literal("§c[Lỗi mạng] " + e.getMessage()))
+            );
+        }
     }
 }
